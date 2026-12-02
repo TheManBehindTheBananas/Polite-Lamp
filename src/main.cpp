@@ -5,12 +5,16 @@
 void gradient(Adafruit_NeoPixel &strip, int pixelNumber);
 void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber);
 void readNoiseandSetColor(Adafruit_NeoPixel &strip, int pixelNumber);
-void updateRunningIndex(int &runningIndex, int incrementAmount, int max);
-void flashStrip(Adafruit_NeoPixel &strip, int pixelNumber);//ayo?
+void updateRunningValues(int runningValues[], int& runningIndex, int size, int minValue, int maxValue);
+void flashStrip(Adafruit_NeoPixel &strip, int pixelNumber, uint32_t color, int flashDuration);//ayo?
 
 int PIN = 13;
 int NUMPIXELS = 12;
 Adafruit_NeoPixel strip(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800);
+uint32_t RED = strip.Color(255, 0, 0);
+uint32_t GREEN = strip.Color(0, 255, 0);
+uint32_t BLUE = strip.Color(0, 0, 255);
+
 int runningValues[50] = {0};//at 10 reads/second this is the last 5 seconds
 int runningIndex = 0;
 
@@ -21,15 +25,14 @@ void setup() {
 }
 
 void loop() {
-  int noiseValue = analogRead(A0);  
-  noiseValue -= 200;//magic number here is to get it within the range of 0 to 255 agar agar. need to change once put inside the structure
-  noiseValue = constrain(noiseValue, 0, 255);
-  runningValues[runningIndex] = noiseValue;
-  updateRunningIndex(runningIndex, 1, 50);
-  //Serial.println(runningValues[runningIndex]);
+  updateRunningValues(runningValues, runningIndex, 50, 0, 255);
   setColorFromNoise(strip, rootMeanSquare(runningValues, 50), NUMPIXELS);
-  Serial.println(rootMeanSquare(runningValues, 50));
+  Serial.println(runningValues[runningIndex]);
   delay(100);
+}
+
+void temp(){
+  //my rubbish bin for stuff when loop is being tested DO NOT USE IN ACTUAL CODE
 }
 
 void gradient(Adafruit_NeoPixel &strip, int pixelNumber){
@@ -48,9 +51,20 @@ void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber
   strip.show();
 }
 
-void updateRunningIndex(int &runningIndex, int incrementAmount, int max){
-  //updates the running index for the running values array. If it reaches the max, it resets to 0
-  runningIndex += incrementAmount;
-  runningIndex %= max;
+void updateRunningValues(int runningValues[], int& runningIndex, int size, int minValue, int maxValue){
+  int noiseValue = analogRead(A0);  
+  noiseValue -= 175;//magic number here is to get it within the range of 0 to 255 agar agar. need to change once put inside the structure
+  noiseValue = constrain(noiseValue, minValue, maxValue);
+  ++runningIndex %= size;
+  runningValues[runningIndex] = noiseValue;
 }
 
+void flashStrip(Adafruit_NeoPixel &strip, int pixelNumber, uint32_t color, int flashDuration){
+  //flahses the strip
+  strip.fill(color, 0, pixelNumber);
+  strip.show();
+  delay(flashDuration);
+  strip.fill(strip.Color(0,0,0), 0, pixelNumber);
+  strip.show();
+  delay(flashDuration);
+}
