@@ -1,9 +1,8 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 
-int myFunction(int, int);
-void gradient(Adafruit_NeoPixel strip, int pixelNumber);
-void setColorFromNoise(Adafruit_NeoPixel strip, int noiseValue, int pixelNumber);
+void gradient(Adafruit_NeoPixel &strip, int pixelNumber);
+void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber);
 
 int PIN = 13;
 int NUMPIXELS = 12;
@@ -20,7 +19,7 @@ void loop() {
   delay(1000);
 }
 
-void readNoiseandSetColor(Adafruit_NeoPixel strip, int pixelNumber){
+void readNoiseandSetColor(Adafruit_NeoPixel &strip, int pixelNumber){
   //reads the noise value from the analog pin and sets the color of the strip based on that value
   //chatgpts!
   int noiseValue = analogRead(A0);
@@ -35,7 +34,7 @@ void readNoiseandSetColor(Adafruit_NeoPixel strip, int pixelNumber){
   delay(100);
 }
 
-void gradient(Adafruit_NeoPixel strip, int pixelNumber){
+void gradient(Adafruit_NeoPixel &strip, int pixelNumber){
   //continuous gradient from green to red
     for(int i = 0; i<=255; i++){
       strip.fill(strip.Color(i, 255-i, 0), 0, pixelNumber);
@@ -44,7 +43,7 @@ void gradient(Adafruit_NeoPixel strip, int pixelNumber){
   }
 }
 
-void setColorFromNoise(Adafruit_NeoPixel strip, int noiseValue, int pixelNumber){
+void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber){
   //sets the color of the strip based on a noise value. Noisevalue has to be constrained between 0 and 255
   strip.fill(strip.Color(noiseValue, 255-noiseValue, 0), 0, pixelNumber);
   strip.show();
