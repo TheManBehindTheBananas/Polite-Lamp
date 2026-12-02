@@ -1,12 +1,7 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
 #include "averaging.h"
-
-void gradient(Adafruit_NeoPixel &strip, int pixelNumber);
-void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber);
-void readNoiseandSetColor(Adafruit_NeoPixel &strip, int pixelNumber);
-void updateRunningValues(int runningValues[], int& runningIndex, int size, int minValue, int maxValue);
-void flashStrip(Adafruit_NeoPixel &strip, int pixelNumber, uint32_t color, int flashDuration);//ayo?
+#include "chameleon.h"
 
 int PIN = 13;
 int NUMPIXELS = 12;
@@ -15,56 +10,23 @@ uint32_t RED = strip.Color(255, 0, 0);
 uint32_t GREEN = strip.Color(0, 255, 0);
 uint32_t BLUE = strip.Color(0, 0, 255);
 
-int runningValues[50] = {0};//at 10 reads/second this is the last 5 seconds
-int runningIndex = 0;
+int rollingValues[50] = {0};//at 10 reads/second this is the last 5 seconds
+int rollingIndex = 0;
 
 void setup() {
-  strip.begin(); // Initialize the NeoPixel library
-  strip.show();  // Turn off all LEDs initially
-  Serial.begin(9600);
+  strip.begin();
+  //Serial.begin(9600);
 }
 
 void loop() {
-  updateRunningValues(runningValues, runningIndex, 50, 0, 255);
-  setColorFromNoise(strip, rootMeanSquare(runningValues, 50), NUMPIXELS);
-  Serial.println(runningValues[runningIndex]);
+  rollingValues[++rollingIndex %= 50] = analogRead(A0);
+  int rollingAverage = rootMeanSquare(rollingValues, 50);
+  //Serial.println(rollingAverage);
+
+  //update these numbers once we get the actual geometry!!!
+  if(rollingAverage < 300) strip.fill(GREEN, 0, NUMPIXELS);
+  else if(rollingAverage < 400) setColorFromNoise(strip, map(rollingAverage, 300, 400, 0, 255), NUMPIXELS);
+  else flashStrip(strip, NUMPIXELS, RED, 100);
+  strip.show();
   delay(100);
-}
-
-void temp(){
-  //my rubbish bin for stuff when loop is being tested DO NOT USE IN ACTUAL CODE
-}
-
-void gradient(Adafruit_NeoPixel &strip, int pixelNumber){
-  //continuous gradient from green to red. Used for testing the strip
-    for(int i = 0; i<=255; i++){
-      strip.fill(strip.Color(i, 255-i, 0), 0, pixelNumber);
-      strip.show();
-      delay(10);
-  }
-}
-
-void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber){
-  //sets the color of the strip based on a noise value. Noisevalue has to be constrained between 0 and 255
-  //probably not worth a a function lol
-  strip.fill(strip.Color(noiseValue, 255-noiseValue, 0), 0, pixelNumber);
-  strip.show();
-}
-
-void updateRunningValues(int runningValues[], int& runningIndex, int size, int minValue, int maxValue){
-  int noiseValue = analogRead(A0);  
-  noiseValue -= 175;//magic number here is to get it within the range of 0 to 255 agar agar. need to change once put inside the structure
-  noiseValue = constrain(noiseValue, minValue, maxValue);
-  ++runningIndex %= size;
-  runningValues[runningIndex] = noiseValue;
-}
-
-void flashStrip(Adafruit_NeoPixel &strip, int pixelNumber, uint32_t color, int flashDuration){
-  //flahses the strip
-  strip.fill(color, 0, pixelNumber);
-  strip.show();
-  delay(flashDuration);
-  strip.fill(strip.Color(0,0,0), 0, pixelNumber);
-  strip.show();
-  delay(flashDuration);
 }
