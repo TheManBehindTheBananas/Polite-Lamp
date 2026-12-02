@@ -3,6 +3,7 @@
 
 void gradient(Adafruit_NeoPixel &strip, int pixelNumber);
 void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber);
+void readNoiseandSetColor(Adafruit_NeoPixel &strip, int pixelNumber);
 
 int PIN = 13;
 int NUMPIXELS = 12;
@@ -15,22 +16,17 @@ void setup() {
 }
 
 void loop() {
-  gradient(strip, NUMPIXELS);
-  delay(1000);
+  readNoiseandSetColor(strip, NUMPIXELS);
 }
 
 void readNoiseandSetColor(Adafruit_NeoPixel &strip, int pixelNumber){
   //reads the noise value from the analog pin and sets the color of the strip based on that value
   //chatgpts!
-  int noiseValue = analogRead(A0);
-  noiseValue = map(noiseValue, 0, 1023, 0, 255); //map the noise value to a range of 0-255
-  setColorFromNoise(strip, noiseValue, pixelNumber);
-    
-  int result = analogRead(A0);
-  result -= 222.5;//magic number here is to get it within the range of 0 to 255 agar agar. need to change once put inside the structure
-  result = constrain(result, 0, 255);
-  setColorFromNoise(strip, result, NUMPIXELS);
-  Serial.println(result);
+  int noiseValue = analogRead(A0);  
+  noiseValue -= 222.5;//magic number here is to get it within the range of 0 to 255 agar agar. need to change once put inside the structure
+  noiseValue = constrain(noiseValue, 0, 255);
+  setColorFromNoise(strip, noiseValue, NUMPIXELS);
+  Serial.println(noiseValue);
   delay(100);
 }
 
