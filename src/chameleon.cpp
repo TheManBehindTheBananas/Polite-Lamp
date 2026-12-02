@@ -10,9 +10,8 @@ void gradient(Adafruit_NeoPixel &strip, int pixelNumber){
   }
 }
 
-void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber){
-  //sets the color of the strip based on a noise value. Noisevalue has to be constrained between 0 and 255
-  //probably not worth a a function lol
+void inputBasedGradient(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber){
+  //changes it from green to red based on the input value
   strip.fill(strip.Color(noiseValue, 255-noiseValue, 0), 0, pixelNumber);
   strip.show();
 }
