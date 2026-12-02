@@ -4,7 +4,11 @@
 void gradient(Adafruit_NeoPixel &strip, int pixelNumber);
 void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber);
 void readNoiseandSetColor(Adafruit_NeoPixel &strip, int pixelNumber);
+void updateRunningIndex(int &runningIndex, int incrementAmount, int max);
+
 int maxArray(int arr[], int size);
+int average(int arr[], int size);
+int rootMeanSquare(int arr[], int size);
 
 int PIN = 13;
 int NUMPIXELS = 12;
@@ -20,27 +24,13 @@ void setup() {
 
 void loop() {
   int noiseValue = analogRead(A0);  
-  noiseValue -= 300;//magic number here is to get it within the range of 0 to 255 agar agar. need to change once put inside the structure
+  noiseValue -= 100;//magic number here is to get it within the range of 0 to 255 agar agar. need to change once put inside the structure
   noiseValue = constrain(noiseValue, 0, 255);
   runningValues[runningIndex] = noiseValue;
-  runningIndex++;
-  if(runningIndex >= 50) {
-    runningIndex = 0;
-  }
-  setColorFromNoise(strip, maxArray(runningValues, 50), NUMPIXELS);
-  
-  Serial.println(runningValues[0]);
-  
-  delay(100);
-}
-
-void readNoiseandSetColor(Adafruit_NeoPixel &strip, int pixelNumber){
-  //reads the noise value from the analog pin and sets the color of the strip based on that value
-  int noiseValue = analogRead(A0);  
-  noiseValue -= 300;//magic number here is to get it within the range of 0 to 255 agar agar. need to change once put inside the structure
-  noiseValue = constrain(noiseValue, 0, 255);
-  setColorFromNoise(strip, noiseValue, NUMPIXELS);
-  Serial.println(noiseValue);
+  updateRunningIndex(runningIndex, 1, 50);
+  //Serial.println(runningValues[runningIndex]);
+  setColorFromNoise(strip, rootMeanSquare(runningValues, 50), NUMPIXELS);
+  Serial.println(rootMeanSquare(runningValues, 50));
   delay(100);
 }
 
@@ -60,6 +50,12 @@ void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber
   strip.show();
 }
 
+void updateRunningIndex(int &runningIndex, int incrementAmount, int max){
+  //updates the running index for the running values array. If it reaches the max, it resets to 0
+  runningIndex += incrementAmount;
+  runningIndex %= max;
+}
+
 int maxArray(int arr[], int size){
   //returns the max value in an array of integers
   int max = arr[0];
@@ -67,4 +63,22 @@ int maxArray(int arr[], int size){
     if(arr[i]>max) max = arr[i];
   }
   return max;
+}
+
+int average(int arr[], int size){
+  //returns the average value in an array of integers
+  int sum = arr[0];
+  for(int i = 1; i<size; ++i){
+    sum += arr[i];
+  }
+  return (sum/size);
+}
+
+int rootMeanSquare(int arr[], int size){
+  //pretty freaking obvious
+  long long sum = (long long)arr[0]*(long long)arr[0];
+  for(int i = 1; i<size; ++i){
+    sum += (long long)arr[i]*(long long)arr[i];
+  }
+  return sqrt(sum/(long long)size);
 }
