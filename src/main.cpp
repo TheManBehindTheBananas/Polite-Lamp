@@ -25,7 +25,7 @@ void loop() {
 
   //update these numbers once we get the actual geometry!!!
   if(rollingAverage < 300) strip.fill(GREEN, 0, NUMPIXELS);
-  else if(rollingAverage < 400) setColorFromNoise(strip, map(rollingAverage, 300, 400, 0, 255), NUMPIXELS);
+  else if(rollingAverage < 400) inputBasedGradient(strip, map(rollingAverage, 300, 400, 0, 255), NUMPIXELS);
   else flashStrip(strip, NUMPIXELS, RED, 100);
   strip.show();
   delay(100);
