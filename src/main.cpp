@@ -1,14 +1,12 @@
 #include <Arduino.h>
 #include <Adafruit_NeoPixel.h>
+#include "averaging.h"
 
 void gradient(Adafruit_NeoPixel &strip, int pixelNumber);
 void setColorFromNoise(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber);
 void readNoiseandSetColor(Adafruit_NeoPixel &strip, int pixelNumber);
 void updateRunningIndex(int &runningIndex, int incrementAmount, int max);
-
-int maxArray(int arr[], int size);
-int average(int arr[], int size);
-int rootMeanSquare(int arr[], int size);
+void flashStrip(Adafruit_NeoPixel &strip, int pixelNumber);//ayo?
 
 int PIN = 13;
 int NUMPIXELS = 12;
@@ -24,7 +22,7 @@ void setup() {
 
 void loop() {
   int noiseValue = analogRead(A0);  
-  noiseValue -= 100;//magic number here is to get it within the range of 0 to 255 agar agar. need to change once put inside the structure
+  noiseValue -= 200;//magic number here is to get it within the range of 0 to 255 agar agar. need to change once put inside the structure
   noiseValue = constrain(noiseValue, 0, 255);
   runningValues[runningIndex] = noiseValue;
   updateRunningIndex(runningIndex, 1, 50);
@@ -56,29 +54,3 @@ void updateRunningIndex(int &runningIndex, int incrementAmount, int max){
   runningIndex %= max;
 }
 
-int maxArray(int arr[], int size){
-  //returns the max value in an array of integers
-  int max = arr[0];
-  for(int i = 1; i<size; ++i){
-    if(arr[i]>max) max = arr[i];
-  }
-  return max;
-}
-
-int average(int arr[], int size){
-  //returns the average value in an array of integers
-  int sum = arr[0];
-  for(int i = 1; i<size; ++i){
-    sum += arr[i];
-  }
-  return (sum/size);
-}
-
-int rootMeanSquare(int arr[], int size){
-  //pretty freaking obvious
-  long long sum = (long long)arr[0]*(long long)arr[0];
-  for(int i = 1; i<size; ++i){
-    sum += (long long)arr[i]*(long long)arr[i];
-  }
-  return sqrt(sum/(long long)size);
-}
