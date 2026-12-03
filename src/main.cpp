@@ -15,14 +15,20 @@ int rollingIndex = 0;
 
 void setup() {
   strip.begin();
-  //Serial.begin(9600);
+  Serial.begin(9600);
+  strip.show();
 }
 
 void loop() {
+  Serial.println(analogRead(A0));
+  delay(100);
+}
+
+void tmp(){
+  //tmp store do not use
+
   rollingValues[++rollingIndex %= 50] = analogRead(A0);
   int rollingAverage = rootMeanSquare(rollingValues, 50);
-  //Serial.println(rollingAverage);
-
   //update these numbers once we get the actual geometry!!!
   if(rollingAverage < 300) strip.fill(GREEN, 0, NUMPIXELS);
   else if(rollingAverage < 400) inputBasedGradient(strip, map(rollingAverage, 300, 400, 0, 255), NUMPIXELS);
