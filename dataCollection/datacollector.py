@@ -14,7 +14,7 @@ SAMPLE_RATE = 44100
 BLOCK_SIZE = 2048
 CALIBRATION_OFFSET = 110  # dB added to dBFS to estimate SPL; tune against a real meter
 FILENAME = Path(__file__).parent / 'data.csv'
-# -----------------------------------------------------------------------------
+# -----------------------------------------------------------------------------†
 
 # Shared between the audio thread and the main loop
 _lock = threading.Lock()

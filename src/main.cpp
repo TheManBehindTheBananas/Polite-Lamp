@@ -3,20 +3,26 @@
 #include "averaging.h"
 #include "chameleon.h"
 
-int PIN = 13;
+int PIN = 12;
 int NUMPIXELS = 12;
+
+
+double yellowTreshold = 70.3;
+double redFlashTreshold = 72;
+
 
 Adafruit_NeoPixel strip(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800);
 uint32_t RED = strip.Color(255, 0, 0);
 uint32_t GREEN = strip.Color(0, 255, 0);
 uint32_t BLUE = strip.Color(0, 0, 255);
-uint32_t YELLOW = strip.Color(255, 255, 0);
+uint32_t YELLOW = strip.Color(175, 175, 0);
+uint32_t WHITE = strip.Color(100,100,100);//make it softer colour when normal! so it oesnt disturb+people less used to it
 
 int rollingValues[50] = {0};//at 10 reads/second this is the last 5 seconds
 int rollingIndex = 0;
 
 void dataCollector();  //collects data on noise. has to be paired with datacollector.py at the same time.(upon data collection completion, use arduinoToDB to generate a new GRATIO)
-int createRollingAverage(int &rollingIndex, int rollingValues[], 
+double createRollingAverage(int &rollingIndex, int rollingValues[], 
   int size, //size of the rollingValues array
   int treshold = 300, //when recieving loud inputs the mike gets scared and outputs 0. This is the treshold, around which values lower are reflected. Defaults to 300
   char averageType = 'r', //selects the method used to average out. r is RMS, m is mean, M is max, z is median(中)
@@ -30,17 +36,27 @@ void setup() {
 }
 
 void loop() {
-  int raDb = createRollingAverage(rollingIndex, rollingValues, 50,300,'r',false);
+  double raDb = createRollingAverage(rollingIndex, rollingValues, 50,300,'r',false);
+  
+  int reading = analogRead(A0);
+  if (reading<300) reading = 600 - reading;
+  
   Serial.println(raDb);
-  //update these numbers once we get the actual geometry!!!
-  if(raDb < 60) strip.fill(GREEN, 0, NUMPIXELS);
-  else if(raDb < 70) inputBasedGradient(strip, map(raDb, 60, 70, 0, 255), NUMPIXELS);
+  //Serial.println((double)reading*GRATIO);
+
+
+  if(raDb < yellowTreshold) strip.fill(WHITE, 0, NUMPIXELS);
+  else if(raDb < redFlashTreshold) strip.fill(YELLOW, 0, NUMPIXELS);
   else flashStrip(strip, NUMPIXELS, RED, 100);
   strip.show();
-  delay(100);}
+  delay(100);
+}
 
 void tmp(){
+  int raDb = 67;
   //tmp store do not use
+  inputBasedGradient(strip, map(raDb, 72, 78, 0, 255), NUMPIXELS);
+  delay(100);
 }
 
 void dataCollector(){
@@ -48,7 +64,7 @@ void dataCollector(){
   delay(100);
 }
 
-int createRollingAverage(int &rollingIndex, int rollingValues[], int size, int treshold, char averageType, bool shouldMax){
+double createRollingAverage(int &rollingIndex, int rollingValues[], int size, int treshold, char averageType, bool shouldMax){
   int reading = analogRead(A0);
   if (reading<treshold){
     if (shouldMax) reading = 1023;
@@ -62,5 +78,3 @@ int createRollingAverage(int &rollingIndex, int rollingValues[], int size, int t
     default: return averages::rootMeanSquare(rollingValues, size)*GRATIO; //i lied! rms is actually the default. pray i dont lie further
   }
 }
-
-//TODO:maybe instead of flipping it should just default to max?

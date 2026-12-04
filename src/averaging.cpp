@@ -1,7 +1,7 @@
 #include "averaging.h"
 #include <Arduino.h>
 
-int averages::maxArray(int arr[], int size){
+double averages::maxArray(int arr[], int size){
   //returns the max value in an array of integers
   int max = arr[0];
   for(int i = 1; i<size; ++i){
@@ -10,31 +10,31 @@ int averages::maxArray(int arr[], int size){
   return max;
 }
 
-int averages::average(int arr[], int size){
+double averages::average(int arr[], int size){
   //returns the average value in an array of integers
   long long sum = arr[0];
   for(int i = 1; i<size; ++i){
     sum += arr[i];
   }
-  return (sum/size);
+  return ((double)sum/size);
 }
 
-int averages::median(int arr[], int size){
+double averages::median(int arr[], int size){
   //returns the median value in an array of integers. 
   int copy[size];
   for (int i = 0; i< size; ++i) copy[i] = arr[i];
   quicksort(copy, 0, size-1);
-  if (size%2==0) return ((copy[size/2-1]+copy[size/2])/2);
+  if (size%2==0) return (((double)copy[size/2-1]+(double)copy[size/2])/2);
   else return copy[size/2];
 }
 
-int averages::rootMeanSquare(int arr[], int size){
+double averages::rootMeanSquare(int arr[], int size){
   //pretty freaking obvious
   long long sum = (long long)arr[0]*(long long)arr[0];
   for(int i = 1; i<size; ++i){
     sum += (long long)arr[i]*(long long)arr[i];
   }
-  return (int)round(sqrt((double)sum/size));
+  return sqrt((double)sum/size);
 }
 
 void averages::quicksort(int arr[], int low, int high){
