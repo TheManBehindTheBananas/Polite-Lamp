@@ -1,13 +1,3 @@
-"""
-Logs Arduino serial readings together with the live microphone dB level
-into one CSV file (data.csv, next to this script).
-
-Each row:  timestamp, db_est, dbfs, <whatever the Arduino sent>
-
-Install dependencies:
-    pip install pyserial sounddevice numpy
-"""
-
 import threading
 import time
 from datetime import datetime
@@ -69,8 +59,11 @@ def main():
     )
 
     try:
-        with open(FILENAME, 'w') as data, stream:
+        with open(FILENAME, 'a') as data, stream:
+            '''with open(FILENAME, 'w') as data, stream:
             data.write('timestamp,db_est,dbfs,arduino\n')
+            #NOTE FROM JOSHUA: uncomment this if data.csv is wiped. doing this allows it to add on'''
+            
             print('Logging... press Ctrl+C to stop.')
 
             while True:

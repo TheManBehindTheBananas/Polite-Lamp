@@ -20,7 +20,7 @@ int createRollingAverage(int &rollingIndex, int rollingValues[],
   int size, //size of the rollingValues array
   int treshold = 300, //when recieving loud inputs the mike gets scared and outputs 0. This is the treshold, around which values lower are reflected. Defaults to 300
   char averageType = 'r', //selects the method used to average out. r is RMS, m is mean, M is max, z is median(中)
-  bool shouldMax = true //maxes out values below the treshold if true, flips them if false
+  bool shouldMax = false //maxes out values below the treshold if true, flips them if false
 ); //reads the input from the mike and updates rollingValues accordingly
 
 void setup() {
@@ -30,7 +30,7 @@ void setup() {
 }
 
 void loop() {
-  int raDb = createRollingAverage(rollingIndex, rollingValues, 50,300,'r');
+  int raDb = createRollingAverage(rollingIndex, rollingValues, 50,300,'r',false);
   Serial.println(raDb);
   //update these numbers once we get the actual geometry!!!
   if(raDb < 60) strip.fill(GREEN, 0, NUMPIXELS);
