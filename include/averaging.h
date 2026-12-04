@@ -1,5 +1,5 @@
-#ifndef averaging.h 
-#define averaging.h 
+#ifndef AVERAGING_H 
+#define AVERAGING_H 
 
 class averages{
     public:
