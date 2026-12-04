@@ -19,7 +19,8 @@ void dataCollector();  //collects data on noise. has to be paired with datacolle
 int createRollingAverage(int &rollingIndex, int rollingValues[], 
   int size, //size of the rollingValues array
   int treshold = 300, //when recieving loud inputs the mike gets scared and outputs 0. This is the treshold, around which values lower are reflected. Defaults to 300
-  char averageType = 'r' //selects the method used to average out. r is RMS, m is mean, M is max, z is median(中)
+  char averageType = 'r', //selects the method used to average out. r is RMS, m is mean, M is max, z is median(中)
+  bool shouldMax = true //maxes out values below the treshold if true, flips them if false
 ); //reads the input from the mike and updates rollingValues accordingly
 
 void setup() {
@@ -47,9 +48,12 @@ void dataCollector(){
   delay(100);
 }
 
-int createRollingAverage(int &rollingIndex, int rollingValues[], int size, int treshold = 300, char averageType = 'r'){
+int createRollingAverage(int &rollingIndex, int rollingValues[], int size, int treshold, char averageType, bool shouldMax){
   int reading = analogRead(A0);
-  if (reading<treshold) reading = 2*treshold - reading;
+  if (reading<treshold){
+    if (shouldMax) reading = 1023;
+    else reading = 2*treshold - reading;
+  } 
   rollingValues[++rollingIndex %= size] = reading;
   switch(averageType){
     case 'm': return averages::average(rollingValues, size)*GRATIO;
