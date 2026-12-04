@@ -1,7 +1,7 @@
 #include "averaging.h"
 #include <Arduino.h>
 
-int maxArray(int arr[], int size){
+int averages::maxArray(int arr[], int size){
   //returns the max value in an array of integers
   int max = arr[0];
   for(int i = 1; i<size; ++i){
@@ -10,20 +10,48 @@ int maxArray(int arr[], int size){
   return max;
 }
 
-int average(int arr[], int size){
+int averages::average(int arr[], int size){
   //returns the average value in an array of integers
-  int sum = arr[0];
+  long long sum = arr[0];
   for(int i = 1; i<size; ++i){
     sum += arr[i];
   }
   return (sum/size);
 }
 
-int rootMeanSquare(int arr[], int size){
+int averages::median(int arr[], int size){
+  //returns the median value in an array of integers. 
+  int copy[size];
+  for (int i = 0; i< size; ++i) copy[i] = arr[i];
+  quicksort(copy, 0, size-1);
+  if (size%2==0) return ((copy[size/2-1]+copy[size/2])/2);
+  else return copy[size/2];
+}
+
+int averages::rootMeanSquare(int arr[], int size){
   //pretty freaking obvious
   long long sum = (long long)arr[0]*(long long)arr[0];
   for(int i = 1; i<size; ++i){
     sum += (long long)arr[i]*(long long)arr[i];
   }
-  return sqrt(sum/(long long)size);
+  return (int)round(sqrt((double)sum/size));
+}
+
+void averages::quicksort(int arr[], int low, int high){
+  if (low<high){
+    int pivot = arr[high], i = low-1;
+    for(int j = low; j<high; ++j){
+      if(arr[j] < pivot){
+        i++;
+        int temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+      }
+    }
+    int temp = pivot;
+    arr[high] = arr[i+1];
+    arr[i+1] = pivot;
+    quicksort(arr, low, i);
+    quicksort(arr, i+2, high);
+  }
 }
