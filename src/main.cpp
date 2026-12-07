@@ -3,21 +3,25 @@
 #include "averaging.h"
 #include "chameleon.h"
 
-int PIN = 12;
-int NUMPIXELS = 12;
-
-double yellowTreshold = 354;
-double redFlashTreshold = 363;
-
+constexpr int PIN = 12;
+constexpr int NUMPIXELS = 12;
+constexpr double warnThreshold = 354;
+constexpr double alertThreshold = 363;
+constexpr int TPS = 10;//ticks per second
+constexpr int ROLVALLEN = 5;//rolling value length
 
 Adafruit_NeoPixel strip(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800);
 uint32_t RED = strip.Color(255, 0, 0);
-uint32_t GREEN = strip.Color(0, 255, 0);
+uint32_t GREEN = strip.Color(0, 67, 0);
 uint32_t BLUE = strip.Color(0, 0, 255);
 uint32_t YELLOW = strip.Color(175, 175, 0);
-uint32_t WHITE = strip.Color(67,67,75);//make it softer colour when normal! so it oesnt disturb+people less used to it
+uint32_t PURPLE = strip.Color(255, 0, 255);
+uint32_t WHITE = strip.Color(67,67,67);//make it softer colour when normal! so it oesnt disturb+people less used to it
 
-int rollingValues[50] = {0};//at 10 reads/second this is the last 5 seconds
+uint32_t normalColour = WHITE;
+uint32_t alertColour = RED;
+
+int rollingValues[ROLVALLEN * TPS] = {0};
 int rollingIndex = 0;
 
 void dataCollector();  //collects data on noise. has to be paired with datacollector.py at the same time.(upon data collection completion, use arduinoToDB to generate a new GRATIO)
@@ -36,13 +40,11 @@ void setup() {
 }
 
 void loop() {
-  double rollingAverage = createRollingAverage(rollingIndex, rollingValues, 50,300,'r',false);  
-  if(rollingAverage < yellowTreshold) strip.fill(GREEN, 0, NUMPIXELS);
-  else if(rollingAverage < redFlashTreshold){
-    Serial.println(reMapTFF(rollingAverage, yellowTreshold, redFlashTreshold));
-    inputBasedGradient(strip, reMapTFF(rollingAverage, yellowTreshold, redFlashTreshold), NUMPIXELS);
-  }
-  else flashStrip(strip, NUMPIXELS, RED, 100);
+  double rollingAverage = createRollingAverage(rollingIndex, rollingValues, ROLVALLEN*TPS,300,'r',false);  
+  if(rollingAverage < warnThreshold) strip.fill(normalColour, 0, NUMPIXELS);
+  else if(rollingAverage<(alertThreshold-warnThreshold)/2+warnThreshold)inputBasedGradient(strip, normalColour, YELLOW, warnThreshold, (alertThreshold-warnThreshold)/2+warnThreshold, rollingAverage);
+  else if(rollingAverage<alertThreshold)inputBasedGradient(strip, YELLOW, alertColour, (alertThreshold-warnThreshold)/2+warnThreshold, alertThreshold, rollingAverage);
+  else flashStrip(strip, NUMPIXELS, alertColour, 100);
   strip.show();
   delay(100);
 }
@@ -53,16 +55,7 @@ void tmp(){
 
   int reading = analogRead(A0);
   if (reading<300) reading = 600 - reading;
-  
-  Serial.println(raDb);
-  //Serial.println((double)reading*GRATIO);
-
-  delay(100);
 }
-
-int reMapTFF(double trm, int bottomTreshold, int topTreshold){
-  return ((trm-(double)bottomTreshold)/(double)(topTreshold-bottomTreshold))*255;
-}//TODO:MAKE IT SO THAT THE GRADIENT CAN BE CHANGED EASILY AND INTERPOLATE BETWEEN THE DIFFERENT DATAPOINTS
 
 void dataCollector(){
   Serial.println(analogRead(A0));

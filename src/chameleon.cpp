@@ -10,9 +10,28 @@ void gradient(Adafruit_NeoPixel &strip, int pixelNumber){
   }
 }
 
-void inputBasedGradient(Adafruit_NeoPixel &strip, int noiseValue, int pixelNumber){
-  //changes it from green to red based on the input value
-  strip.fill(strip.Color(noiseValue, 255-noiseValue, 0), 0, pixelNumber);
+void inputBasedGradient(Adafruit_NeoPixel &strip, uint32_t startColour, uint32_t endColour,
+                        double startValue, double endValue, int progress) {//we need to find out how this works!
+  double range = endValue - startValue;
+  double done = (range == 0) ? 1.0 : (progress - startValue) / range;
+
+  // clamp to 0-1 (also handles startValue > endValue and out-of-range progress)
+  if (done < 0.0) done = 0.0;
+  if (done > 1.0) done = 1.0;
+
+  uint8_t r1 = (startColour >> 16) & 0xFF;
+  uint8_t g1 = (startColour >> 8)  & 0xFF;
+  uint8_t b1 =  startColour        & 0xFF;
+
+  uint8_t r2 = (endColour >> 16) & 0xFF;
+  uint8_t g2 = (endColour >> 8)  & 0xFF;
+  uint8_t b2 =  endColour        & 0xFF;
+
+  uint8_t r = r1 + (r2 - r1) * done + 0.5;  // +0.5 rounds instead of truncating
+  uint8_t g = g1 + (g2 - g1) * done + 0.5;
+  uint8_t b = b1 + (b2 - b1) * done + 0.5;
+
+  strip.fill(strip.Color(r, g, b));
   strip.show();
 }
 
