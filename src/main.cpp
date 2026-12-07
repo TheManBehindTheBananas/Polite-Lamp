@@ -2,6 +2,7 @@
 #include <Adafruit_NeoPixel.h>
 #include "averaging.h"
 #include "chameleon.h"
+#include "colours.h"
 
 constexpr int PIN = 12;
 constexpr int NUMPIXELS = 12;
@@ -10,22 +11,18 @@ constexpr double alertThreshold = 363;
 constexpr int TPS = 10;//ticks per second
 constexpr int ROLVALLEN = 5;//rolling value length
 
-Adafruit_NeoPixel strip(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800);
-uint32_t RED = strip.Color(255, 0, 0);
-uint32_t GREEN = strip.Color(0, 67, 0);
-uint32_t BLUE = strip.Color(0, 0, 255);
-uint32_t YELLOW = strip.Color(175, 175, 0);
-uint32_t PURPLE = strip.Color(255, 0, 255);
-uint32_t WHITE = strip.Color(67,67,67);//make it softer colour when normal! so it oesnt disturb+people less used to it
 
 uint32_t normalColour = WHITE;
+const uint32_t warningColours[] = {WHITE, YELLOW, RED};
+int numWarnCols = 3;
 uint32_t alertColour = RED;
 
 int rollingValues[ROLVALLEN * TPS] = {0};
 int rollingIndex = 0;
 
+Adafruit_NeoPixel strip(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800);
+
 void dataCollector();  //collects data on noise. has to be paired with datacollector.py at the same time.(upon data collection completion, use arduinoToDB to generate a new GRATIO)
-int reMapTFF(double trm, int bottomTreshold, int topTreshold);//im gonna cry
 double createRollingAverage(int &rollingIndex, int rollingValues[], 
   int size, //size of the rollingValues array
   int treshold = 300, //when recieving loud inputs the mike gets scared and outputs 0. This is the treshold, around which values lower are reflected. Defaults to 300
@@ -42,17 +39,15 @@ void setup() {
 void loop() {
   double rollingAverage = createRollingAverage(rollingIndex, rollingValues, ROLVALLEN*TPS,300,'r',false);  
   if(rollingAverage < warnThreshold) strip.fill(normalColour, 0, NUMPIXELS);
-  else if(rollingAverage<(alertThreshold-warnThreshold)/2+warnThreshold)inputBasedGradient(strip, normalColour, YELLOW, warnThreshold, (alertThreshold-warnThreshold)/2+warnThreshold, rollingAverage);
-  else if(rollingAverage<alertThreshold)inputBasedGradient(strip, YELLOW, alertColour, (alertThreshold-warnThreshold)/2+warnThreshold, alertThreshold, rollingAverage);
+  else if(rollingAverage<alertThreshold)multicolInputBasedGradient(strip, warningColours, numWarnCols, warnThreshold, alertThreshold, rollingAverage);
   else flashStrip(strip, NUMPIXELS, alertColour, 100);
   strip.show();
-  delay(100);
+  delay(1000/TPS);
 }
 
 void tmp(){
-  int raDb = 67;
+  //int raDb = 67;
   //tmp store do not use
-
   int reading = analogRead(A0);
   if (reading<300) reading = 600 - reading;
 }

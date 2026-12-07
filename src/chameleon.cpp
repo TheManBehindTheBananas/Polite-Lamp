@@ -10,6 +10,17 @@ void gradient(Adafruit_NeoPixel &strip, int pixelNumber){
   }
 }
 
+void multicolInputBasedGradient(Adafruit_NeoPixel &strip, const uint32_t colours[], int colourLen,
+                        double startValue, double endValue, int progress){
+                          if(colourLen<2) return;
+                          int segments = colourLen-1;
+                          double segmentWidth = (endValue-startValue)/segments;
+                          int i = (int)((progress-startValue)/segmentWidth);
+                          inputBasedGradient(strip, colours[i], colours[i+1], 
+                            (segmentWidth)*i+startValue, 
+                            (segmentWidth)*(i+1)+startValue, progress);
+                        }
+
 void inputBasedGradient(Adafruit_NeoPixel &strip, uint32_t startColour, uint32_t endColour,
                         double startValue, double endValue, int progress) {//we need to find out how this works!
   double range = endValue - startValue;
