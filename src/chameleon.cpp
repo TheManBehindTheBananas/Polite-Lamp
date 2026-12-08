@@ -11,18 +11,20 @@ void gradient(Adafruit_NeoPixel &strip, int pixelNumber){
 }
 
 void multicolInputBasedGradient(Adafruit_NeoPixel &strip, const uint32_t colours[], int colourLen,
-                        double startValue, double endValue, int progress){
+                        double startValue, double endValue, double progress){
                           if(colourLen<2) return;
                           int segments = colourLen-1;
                           double segmentWidth = (endValue-startValue)/segments;
                           int i = (int)((progress-startValue)/segmentWidth);
+                          if(i<0) i = 0;
+                          else if (i>segments-1) i = segments - 1;
                           inputBasedGradient(strip, colours[i], colours[i+1], 
                             (segmentWidth)*i+startValue, 
                             (segmentWidth)*(i+1)+startValue, progress);
                         }
 
 void inputBasedGradient(Adafruit_NeoPixel &strip, uint32_t startColour, uint32_t endColour,
-                        double startValue, double endValue, int progress) {//we need to find out how this works!
+                        double startValue, double endValue, double progress) {//we need to find out how this works!
   double range = endValue - startValue;
   double done = (range == 0) ? 1.0 : (progress - startValue) / range;
 
@@ -48,10 +50,14 @@ void inputBasedGradient(Adafruit_NeoPixel &strip, uint32_t startColour, uint32_t
 
 void flashStrip(Adafruit_NeoPixel &strip, int pixelNumber, uint32_t color, int flashDuration){
   //flahses the strip
-  strip.fill(color, 0, pixelNumber);
-  strip.show();
-  delay(flashDuration);
-  strip.fill(strip.Color(0,0,0), 0, pixelNumber);
-  strip.show();
-  delay(flashDuration);
+  static bool isOn = 0;
+  bool shouldOn = (millis()/flashDuration)%2;
+  if(isOn && !shouldOn){
+    strip.fill(strip.Color(0,0,0), 0, pixelNumber);
+    isOn = false;
+  }
+  else if (!isOn && shouldOn){
+    isOn = true;
+    strip.fill(color, 0, pixelNumber);
+  }
 }
