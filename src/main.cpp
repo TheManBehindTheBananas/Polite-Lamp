@@ -9,6 +9,7 @@ constexpr int NUMPIXELS = 12;
 
 constexpr int TPS = 10;//ticks per second
 constexpr int ROLVALLEN = 5;//rolling value length
+uint32_t deadline = 0;
 
 constexpr double warnThreshold = 70.7;
 constexpr double alertThreshold = 106;
@@ -24,42 +25,48 @@ Adafruit_NeoPixel strip(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800);
 
 double createRollingAverage(int &rollingIndex, int rollingValues[], 
   int size, //size of the rollingValues array
+  double loudness,
   char averageType = 'r' //selects the method used to average out. r is RMS, m is mean, M is max, z is median(中)
-); //reads the input from the mike and updates rollingValues accordingly
-double stdevLoudness(int sampleNum);//calculates the loudness based on the standard deviation.
+  ); //reads the input from the mike and updates rollingValues accordingly
 
 void setup() {
   strip.begin();
   Serial.begin(9600);
   strip.show();
+  deadline = millis()+1000/TPS;
 }
 
 void loop() {
-  double rollingAverage = createRollingAverage(rollingIndex, rollingValues, ROLVALLEN*TPS,'r'); 
-  Serial.println(rollingAverage);
+  static double rollingAverage = 0;
+  static long long sumSq = 0;
+  static long long sum = 0;
+  static int sampleNum = 0;
+  if((int32_t)(millis()-deadline)<=0){
+    long reading = analogRead(A0);
+    sumSq += reading*reading;
+    sum += reading;
+    ++sampleNum;
+  }
+  else{
+    if(sampleNum<=0)sampleNum=1;
+    long long diff = (sumSq*sampleNum-(sum*sum));
+    double loudness = sqrt((double)diff)/sampleNum;
+    sumSq=0;
+    sum=0;
+    sampleNum=0;
+    rollingAverage = createRollingAverage(rollingIndex, rollingValues, ROLVALLEN*TPS, loudness, 'r');
+    Serial.println(rollingAverage);
+    deadline += 1000/TPS;
+  }
   if(rollingAverage < warnThreshold) strip.fill(normalColour, 0, NUMPIXELS);
   else if(rollingAverage<alertThreshold) multicolInputBasedGradient(strip, warningColours, numWarnCols, warnThreshold, alertThreshold, rollingAverage);
   else flashStrip(strip, NUMPIXELS, alertColour, 100);
   strip.show();
-  delay(1000/TPS);
 }
 
 void tmp(){};
 
-double stdevLoudness(int sampleNum){
-  long long sumSq = 0;
-  long long sum = 0;
-  for(int i = 0; i<sampleNum; ++i){
-    long reading = analogRead(A0);
-    sumSq += reading*reading;
-    sum += reading;
-  }
-  long long diff = (sumSq*sampleNum-(sum*sum));
-  return sqrt((double)diff/sampleNum);
-}
-
-double createRollingAverage(int &rollingIndex, int rollingValues[], int size, char averageType){
-  double loudness = stdevLoudness(200);
+double createRollingAverage(int &rollingIndex, int rollingValues[], int size, double loudness, char averageType){
   rollingValues[++rollingIndex %= size] = (loudness*10+0.5);
   switch(averageType){
     case 'm': return averages::average(rollingValues, size);
