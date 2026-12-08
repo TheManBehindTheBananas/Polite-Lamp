@@ -23,7 +23,7 @@ double averages::average(int arr[], int size){
 
 double averages::median(int arr[], int size){
   //returns the median value in an array of integers. 
-  if (size<0) return 0;
+  if (size<=0) return 0;
   int copy[size];
   for (int i = 0; i< size; ++i) copy[i] = arr[i];
   quicksort(copy, 0, size-1);
