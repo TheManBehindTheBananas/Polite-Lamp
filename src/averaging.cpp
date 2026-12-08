@@ -3,6 +3,7 @@
 
 double averages::maxArray(int arr[], int size){
   //returns the max value in an array of integers
+  if (size<0) return 0;
   int max = arr[0];
   for(int i = 1; i<size; ++i){
     if(arr[i]>max) max = arr[i];
@@ -12,6 +13,7 @@ double averages::maxArray(int arr[], int size){
 
 double averages::average(int arr[], int size){
   //returns the average value in an array of integers
+  if (size<0) return 0;
   long long sum = arr[0];
   for(int i = 1; i<size; ++i){
     sum += arr[i];
@@ -21,6 +23,7 @@ double averages::average(int arr[], int size){
 
 double averages::median(int arr[], int size){
   //returns the median value in an array of integers. 
+  if (size<0) return 0;
   int copy[size];
   for (int i = 0; i< size; ++i) copy[i] = arr[i];
   quicksort(copy, 0, size-1);
@@ -48,7 +51,6 @@ void averages::quicksort(int arr[], int low, int high){
         arr[j] = temp;
       }
     }
-    int temp = pivot;
     arr[high] = arr[i+1];
     arr[i+1] = pivot;
     quicksort(arr, low, i);

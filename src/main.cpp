@@ -6,19 +6,19 @@
 
 constexpr int PIN = 12;
 constexpr int NUMPIXELS = 12;
-constexpr double warnThreshold = 354;
-constexpr double alertThreshold = 363;
+
 constexpr int TPS = 10;//ticks per second
 constexpr int ROLVALLEN = 5;//rolling value length
 
-
+constexpr double warnThreshold = 354;
+constexpr double alertThreshold = 363;
 uint32_t normalColour = WHITE;
-const uint32_t warningColours[] = {WHITE, YELLOW, RED};
-int numWarnCols = 3;
+constexpr int numWarnCols = 3;
+const uint32_t warningColours[numWarnCols] = {WHITE, YELLOW, RED};
 uint32_t alertColour = RED;
 
 int rollingValues[ROLVALLEN * TPS] = {0};
-int rollingIndex = 0;
+int rollingIndex = -1;//note:first run starts from 0 this way because ++ ykykykyk
 
 Adafruit_NeoPixel strip(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800);
 
@@ -39,7 +39,7 @@ void setup() {
 void loop() {
   double rollingAverage = createRollingAverage(rollingIndex, rollingValues, ROLVALLEN*TPS,300,'r',false);  
   if(rollingAverage < warnThreshold) strip.fill(normalColour, 0, NUMPIXELS);
-  else if(rollingAverage<alertThreshold)multicolInputBasedGradient(strip, warningColours, numWarnCols, warnThreshold, alertThreshold, rollingAverage);
+  else if(rollingAverage<alertThreshold) multicolInputBasedGradient(strip, warningColours, numWarnCols, warnThreshold, alertThreshold, rollingAverage);
   else flashStrip(strip, NUMPIXELS, alertColour, 100);
   strip.show();
   delay(1000/TPS);
@@ -60,7 +60,7 @@ void dataCollector(){
 double createRollingAverage(int &rollingIndex, int rollingValues[], int size, int treshold, char averageType, bool shouldMax){
   int reading = analogRead(A0);
   if (reading<treshold){
-    if (shouldMax) reading = 1023;
+    if (shouldMax) reading = 1023;//1023 is the max it can give out
     else reading = 2*treshold - reading;
   } 
   rollingValues[++rollingIndex %= size] = reading;
