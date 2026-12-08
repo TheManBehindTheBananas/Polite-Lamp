@@ -37,34 +37,42 @@ void setup() {
 }
 
 void loop() {
-  static double rollingAverage = 0;
-  static long long sumSq = 0;
-  static long long sum = 0;
-  static int sampleNum = 0;
-  if((int32_t)(millis()-deadline)<=0){
-    long reading = analogRead(A0);
-    sumSq += reading*reading;
-    sum += reading;
-    ++sampleNum;
+  if((int32_t)(millis()-deadline)<=0){//if its not at the deadline
+    stdLoudness(false);//records the standard loudness
   }
   else{
+    double loudness = stdLoudness(true);//retrieve the loudness, and reset all to 0
+    double rollingAverage = createRollingAverage(rollingIndex, rollingValues, ROLVALLEN*TPS, loudness, 'r');
+    Serial.println(rollingAverage);
+    if(rollingAverage < warnThreshold) strip.fill(normalColour, 0, NUMPIXELS);
+    else if(rollingAverage<alertThreshold) multicolInputBasedGradient(strip, warningColours, numWarnCols, warnThreshold, alertThreshold, rollingAverage);
+    else flashStrip(strip, NUMPIXELS, alertColour, 100);
+    strip.show();
+    deadline += 1000/TPS;
+  }
+}
+
+void tmp(){};
+
+double stdLoudness(bool roundDone){
+  static long long sumSq = 0, sum = 0,sampleNum = 0;
+  if(roundDone){
     if(sampleNum<=0)sampleNum=1;
     long long diff = (sumSq*sampleNum-(sum*sum));
     double loudness = sqrt((double)diff)/sampleNum;
     sumSq=0;
     sum=0;
     sampleNum=0;
-    rollingAverage = createRollingAverage(rollingIndex, rollingValues, ROLVALLEN*TPS, loudness, 'r');
-    Serial.println(rollingAverage);
-    deadline += 1000/TPS;
+    return loudness;
   }
-  if(rollingAverage < warnThreshold) strip.fill(normalColour, 0, NUMPIXELS);
-  else if(rollingAverage<alertThreshold) multicolInputBasedGradient(strip, warningColours, numWarnCols, warnThreshold, alertThreshold, rollingAverage);
-  else flashStrip(strip, NUMPIXELS, alertColour, 100);
-  strip.show();
+  else{
+    long reading = analogRead(A0);
+    sumSq += reading*reading;
+    sum += reading;
+    ++sampleNum;
+    return 0;
+  }
 }
-
-void tmp(){};
 
 double createRollingAverage(int &rollingIndex, int rollingValues[], int size, double loudness, char averageType){
   rollingValues[++rollingIndex %= size] = (loudness*10+0.5);
