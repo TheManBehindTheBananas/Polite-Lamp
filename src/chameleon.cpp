@@ -28,10 +28,10 @@ void inputBasedGradient(Adafruit_NeoPixel &strip, uint32_t startColour, uint32_t
   double range = endValue - startValue;
   double done = (range == 0) ? 1.0 : (progress - startValue) / range;
 
-  // clamp to 0-1 (also handles startValue > endValue and out-of-range progress)
   if (done < 0.0) done = 0.0;
   if (done > 1.0) done = 1.0;
 
+  //colours are stored as RRGGBB. doing this shifts it to RR, RRGG and RRGGBB respectively, and then bitwise & with FF leaves only the colours we want
   uint8_t r1 = (startColour >> 16) & 0xFF;
   uint8_t g1 = (startColour >> 8)  & 0xFF;
   uint8_t b1 =  startColour        & 0xFF;
@@ -49,5 +49,5 @@ void inputBasedGradient(Adafruit_NeoPixel &strip, uint32_t startColour, uint32_t
 
 void flashStrip(Adafruit_NeoPixel &strip, int pixelNumber, uint32_t color, int flashDuration){
   //flahses the strip
-  strip.fill((millis()/flashDuration)%2? color : strip.Color(0,0,0),   0, pixelNumber);
+  strip.fill((millis()/flashDuration)%2? color : strip.Color(0,0,0), 0, pixelNumber);
 }
