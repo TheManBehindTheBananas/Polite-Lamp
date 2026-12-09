@@ -4,15 +4,16 @@
 #include "chameleon.h"
 #include "colours.h"
 
-constexpr int PIN = 12;
+constexpr int LED_PIN = 12;
 constexpr int NUMPIXELS = 12;
 
 constexpr int TPS = 10;//ticks per second
 constexpr int ROLVALLEN = 5;//rolling value length
-uint32_t deadline = 0;
+uint32_t deadline = 0;//at the end of deadline rollingvalues is updated and the strip is too
 
-constexpr double warnThreshold = 70.7;
-constexpr double alertThreshold = 106;
+constexpr int SCALE = 10;//rollingaverage can be decimal. this one scales it before inting so the gradient is nicer
+constexpr double warnThreshold = 70.7;//will have to be adjusted based on scale in the future
+constexpr double alertThreshold = 106;//will have to be adjusted based on scale in the future
 uint32_t normalColour = WHITE;
 constexpr int numWarnCols = 3;
 const uint32_t warningColours[numWarnCols] = {WHITE, YELLOW, RED};
@@ -21,13 +22,14 @@ uint32_t alertColour = RED;
 int rollingValues[ROLVALLEN * TPS] = {0};
 int rollingIndex = -1;//note:first run starts from 0 this way because ++ ykykykyk
 
-Adafruit_NeoPixel strip(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800);
+Adafruit_NeoPixel strip(NUMPIXELS, LED_PIN, NEO_GRB + NEO_KHZ800);
 
 double createRollingAverage(int &rollingIndex, int rollingValues[], 
   int size, //size of the rollingValues array
   double loudness,
   char averageType = 'r' //selects the method used to average out. r is RMS, m is mean, M is max, z is median(中)
   ); //reads the input from the mike and updates rollingValues accordingly
+double stdLoudness(bool roundDone);
 
 void setup() {
   strip.begin();
@@ -37,7 +39,7 @@ void setup() {
 }
 
 void loop() {
-  if((int32_t)(millis()-deadline)<=0){//if its not at the deadline
+  if((int32_t)(millis()-deadline)<=0){//if its not at the deadline. doing this makes it fine even during the overflow
     stdLoudness(false);//records the standard loudness
   }
   else{
@@ -46,7 +48,7 @@ void loop() {
     Serial.println(rollingAverage);
     if(rollingAverage < warnThreshold) strip.fill(normalColour, 0, NUMPIXELS);
     else if(rollingAverage<alertThreshold) multicolInputBasedGradient(strip, warningColours, numWarnCols, warnThreshold, alertThreshold, rollingAverage);
-    else flashStrip(strip, NUMPIXELS, alertColour, 100);
+    else flashStrip(strip, NUMPIXELS, alertColour, 200);
     strip.show();
     deadline += 1000/TPS;
   }
@@ -75,7 +77,7 @@ double stdLoudness(bool roundDone){
 }
 
 double createRollingAverage(int &rollingIndex, int rollingValues[], int size, double loudness, char averageType){
-  rollingValues[++rollingIndex %= size] = (loudness*10+0.5);
+  rollingValues[++rollingIndex %= size] = (loudness*SCALE+0.5);
   switch(averageType){
     case 'm': return averages::average(rollingValues, size);
     case 'M': return averages::maxArray(rollingValues, size);
