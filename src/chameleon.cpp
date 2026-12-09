@@ -2,10 +2,10 @@
 #include <Arduino.h>
 
 namespace chameleon{
-  void gradient(Adafruit_NeoPixel &strip, int pixelNumber){
+  void gradient(Adafruit_NeoPixel &strip){
     //continuous gradient from green to red. Used for testing the strip
       for(int i = 0; i<=255; i++){
-        strip.fill(strip.Color(i, 255-i, 0), 0, pixelNumber);
+        strip.fill(strip.Color(i, 255-i, 0));
         strip.show();
         delay(10);
     }
@@ -48,8 +48,8 @@ namespace chameleon{
     strip.fill(strip.Color(r, g, b));
   }
 
-  void flashStrip(Adafruit_NeoPixel &strip, int pixelNumber, uint32_t color, int flashDuration){
+  void flashStrip(Adafruit_NeoPixel &strip, uint32_t color, int flashDuration){
     //flahses the strip
-    strip.fill((millis()/flashDuration)%2? color : strip.Color(0,0,0), 0, pixelNumber);
+    strip.fill((millis()/flashDuration)%2? color : strip.Color(0,0,0));
   }
 }

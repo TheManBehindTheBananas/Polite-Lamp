@@ -5,25 +5,18 @@
 #include "colours.h"
 #include "mic.h"
 
-constexpr int LED_PIN = 12;
-constexpr int NUMPIXELS = 12;
-
 constexpr int TPS = 10;//ticks per second
-constexpr int ROLVALLEN = 5;//rolling value length
 uint32_t deadline = 0;//at the end of deadline rollingvalues is updated and the strip is too
 
 constexpr int SCALE = 10;//rollingaverage can be decimal. this one scales it before inting so the gradient is nicer
 constexpr double warnThreshold = 70.7;//will have to be adjusted based on scale in the future
 constexpr double alertThreshold = 106;//will have to be adjusted based on scale in the future
 
-const uint32_t normalColour = WHITE;
-constexpr int numWarnCols = 3;
-const uint32_t warningColours[numWarnCols] = {normalColour, YELLOW, alertColour};
-const uint32_t alertColour = RED;
+const uint32_t colours[] = {WHITE, YELLOW, RED};
 
-Adafruit_NeoPixel strip(NUMPIXELS, LED_PIN, NEO_GRB + NEO_KHZ800);
-RollingAverage<TPS*ROLVALLEN, SCALE> ra;
-Mic mic(A0);
+Adafruit_NeoPixel strip(12, 12, NEO_GRB + NEO_KHZ800);//pin 12 and 12 leds!
+RollingAverage<TPS*5, SCALE> ra;//its 5 seconds long!
+Mic mic(A0);//pin is A0
 
 void setup() {
   strip.begin();
@@ -38,11 +31,11 @@ void loop() {
   }
   else{
     double loudness = mic.getStdLoudness();//retrieve the loudness, and reset all to 0
-    double rollingAverage = ra.createRollingAverage(loudness, 'r');
+    double rollingAverage = ra.createRollingAverage(loudness, AverageType::RMS);
     Serial.println(rollingAverage);
-    if(rollingAverage < warnThreshold) strip.fill(normalColour, 0, NUMPIXELS);
-    else if(rollingAverage<alertThreshold) chameleon::multicolInputBasedGradient(strip, warningColours, numWarnCols, warnThreshold, alertThreshold, rollingAverage);
-    else chameleon::flashStrip(strip, NUMPIXELS, alertColour, 200);
+    if(rollingAverage < warnThreshold) strip.fill(colours[0], 0);
+    else if(rollingAverage<alertThreshold) chameleon::multicolInputBasedGradient(strip, colours, sizeof(colours)/sizeof(colours[0]), warnThreshold, alertThreshold, rollingAverage);
+    else chameleon::flashStrip(strip, colours[2], 200);
     strip.show();
     deadline += 1000/TPS;
   }
