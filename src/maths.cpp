@@ -68,12 +68,4 @@ namespace averages{
     }
     return smallest;
   }
-  double dorito(int arr[]){
-    //dorito wants it with the following properties:
-    //1) sudden loud noises does not turn it red
-    //2)stays red even if you pause for a bit
-    //3)you have to stay quiet for 5 seconds afterwards for it to work
-    //dorito wants each value to be Welsch / Leclerc and then summed up? i will attempt as such
-    
-  }
 }
