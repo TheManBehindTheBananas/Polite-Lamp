@@ -12,7 +12,7 @@ constexpr int SCALE = 10;//rollingaverage can be decimal. this one scales it bef
 constexpr double warnThreshold = 70.7;//will have to be adjusted based on scale in the future
 constexpr double alertThreshold = 106;//will have to be adjusted based on scale in the future
 
-const uint32_t colours[] = {WHITE, YELLOW, RED};
+const uint32_t colours[] = {GREEN, YELLOW, RED};
 
 Adafruit_NeoPixel strip(12, 12, NEO_GRB + NEO_KHZ800);//pin 12 and 12 leds!
 RollingAverage<TPS*5, SCALE> ra;//its 5 seconds long!
@@ -34,7 +34,7 @@ void loop() {
     double rollingAverage = ra.createRollingAverage(loudness, AverageType::RMS);
     Serial.println(rollingAverage);
     if(rollingAverage < warnThreshold) strip.fill(colours[0], 0);
-    else if(rollingAverage<alertThreshold) chameleon::multicolInputBasedGradient(strip, colours, sizeof(colours)/sizeof(colours[0]), warnThreshold, alertThreshold, rollingAverage);
+    else if(rollingAverage<alertThreshold) strip.fill(colours[1]);//chameleon::multicolInputBasedGradient(strip, colours, sizeof(colours)/sizeof(colours[0]), warnThreshold, alertThreshold, rollingAverage);
     else chameleon::flashStrip(strip, colours[2], 200);
     strip.show();
     deadline += 1000/TPS;

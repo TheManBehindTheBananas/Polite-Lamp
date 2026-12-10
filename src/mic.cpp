@@ -3,6 +3,7 @@
 
 void Mic::recordAndAdd(){
     long reading = analogRead(pin_);
+    
     sumSq += reading*reading;
     sum += reading;
     ++sampleNum;
