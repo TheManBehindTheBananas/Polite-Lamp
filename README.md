@@ -4,3 +4,4 @@ This is the code for the polite lamp project i made in december. the idea of the
 * The code for the arduino is all in include/ and src/
 * dataCollection contains several python scripts to calibrate the threshold
 * all settings are at the top of main.cpp
+* If anything is weird, its partially becasue i suck and partially because i dont have access to the standard library
