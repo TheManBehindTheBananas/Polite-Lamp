@@ -5,3 +5,4 @@
 .vscode/ipch
 dataCollection/data.csv
 dataCollection/datDad.csv
+.venv/
